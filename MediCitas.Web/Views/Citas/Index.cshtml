@@ -1,0 +1,74 @@
+@using MediCitas.Web.Models
+@model IEnumerable<Cita>
+@{
+    ViewData["Title"] = "Citas Médicas";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold">Citas Médicas</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Agendar Cita</a>
+</div>
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-sm @(ViewBag.EstadoFiltro == null ? "btn-dark" : "btn-outline-dark")">Todas</a>
+    <a asp-action="Index" asp-route-estado="@EstadoCita.Programada" class="btn btn-sm @(ViewBag.EstadoFiltro?.ToString() == "Programada" ? "btn-warning" : "btn-outline-warning")">Programadas</a>
+    <a asp-action="Index" asp-route-estado="@EstadoCita.Completada" class="btn btn-sm @(ViewBag.EstadoFiltro?.ToString() == "Completada" ? "btn-success" : "btn-outline-success")">Completadas</a>
+    <a asp-action="Index" asp-route-estado="@EstadoCita.Cancelada" class="btn btn-sm @(ViewBag.EstadoFiltro?.ToString() == "Cancelada" ? "btn-danger" : "btn-outline-danger")">Canceladas</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha y Hora</th>
+                    <th>Paciente</th>
+                    <th>Médico</th>
+                    <th>Motivo</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.Paciente?.NombreCompleto</td>
+                        <td>@item.Medico?.NombreCompleto</td>
+                        <td>@item.Motivo</td>
+                        <td>
+                            @if (item.Estado == EstadoCita.Programada)
+                            {
+                                <span class="badge bg-warning text-dark">Programada</span>
+                            }
+                            else if (item.Estado == EstadoCita.Completada)
+                            {
+                                <span class="badge bg-success">Completada</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Cancelada</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (item.Estado == EstadoCita.Programada)
+                            {
+                                <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="estado" value="@EstadoCita.Completada" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Completar</button>
+                                </form>
+                                <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="estado" value="@EstadoCita.Cancelada" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
