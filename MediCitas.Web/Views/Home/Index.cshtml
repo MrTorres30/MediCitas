@@ -1,8 +1,80 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<MediCitas.Web.Models.Cita>
+@{
+    ViewData["Title"] = "Panel Principal";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dark">Panel Principal — MediCitas</h2>
+    <a asp-controller="Citas" asp-action="Create" class="btn btn-primary">+ Nueva Cita</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-bg-primary">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase small">Pacientes Registrados</h6>
+                <p class="display-6 fw-bold mb-0">@ViewBag.TotalPacientes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-bg-info text-white">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase small">Médicos Activos</h6>
+                <p class="display-6 fw-bold mb-0">@ViewBag.TotalMedicos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-bg-warning">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase small">Citas Programadas</h6>
+                <p class="display-6 fw-bold mb-0">@ViewBag.CitasProgramadas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-bg-success">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase small">Citas Completadas</h6>
+                <p class="display-6 fw-bold mb-0">@ViewBag.CitasCompletadas</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold">Próximas Citas Programadas</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha y Hora</th>
+                    <th>Paciente</th>
+                    <th>Médico</th>
+                    <th>Motivo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">No hay citas programadas próximamente.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var cita in Model)
+                    {
+                        <tr>
+                            <td>@cita.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@cita.Paciente?.NombreCompleto</td>
+                            <td>@cita.Medico?.NombreCompleto (@cita.Medico?.Especialidad)</td>
+                            <td>@cita.Motivo</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
