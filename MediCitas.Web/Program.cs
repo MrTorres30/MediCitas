@@ -1,4 +1,5 @@
 using MediCitas.Web.Data;
+using MediCitas.Web.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=medicitas.db"));
+builder.Services.AddScoped<CitaService>();
 
 var app = builder.Build();
 
